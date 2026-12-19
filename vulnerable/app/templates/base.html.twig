@@ -28,7 +28,11 @@
                 {% if is_granted('ROLE_STUDENT') or is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('commande') }}" class="p-2 border border-white rounded m-1 hover:bg-blue-700 ">Actions</a>
                 {% endif %}
-                <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('logout') }}">Se déconnecter</a>
+                {# Déconnexion en POST avec jeton CSRF, au lieu d'un simple lien GET déclenchable par n'importe quel site. #}
+                <form method="post" action="{{ path('logout') }}" class="inline">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('logout') }}">
+                    <button type="submit" class="p-2 border border-white rounded m-1 hover:bg-blue-700">Se déconnecter</button>
+                </form>
             {% else %}
                 <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('app_login') }}">Se connecter</a>
                 <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('app_register') }}">S'inscrire</a>

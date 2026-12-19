@@ -23,6 +23,8 @@ security:
                 enable_csrf: true
             logout:
                 path: /logout
+                # Jeton CSRF obligatoire : un autre site ne peut plus déconnecter l'utilisateur à son insu.
+                enable_csrf: true
                 target: homepage
 
 
