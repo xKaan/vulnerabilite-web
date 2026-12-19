@@ -6,6 +6,10 @@ services:
       - ./infra/volumes/dev/database:/var/lib/mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
+      # Compte dédié à l'application, limité à la base app : Symfony ne se connecte plus en root.
+      MARIADB_DATABASE: app
+      MARIADB_USER: app
+      MARIADB_PASSWORD: app_dev_password
     ports:
       - "3306:3306"
 
