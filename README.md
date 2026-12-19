@@ -17,8 +17,11 @@ php bin/console d:d:c &&
 php bin/console d:s:u --force &&
 php bin/console d:f:l &&
 npm i && 
-npm run dev
+npm run dev &&
+php bin/console importmap:install &&
+php bin/console asset-map:compile
 ```
+*Les deux dernières commandes compilent les assets servis en production (le site tourne en `prod`) ; sans elles, toutes les pages renvoient une erreur 500.*
 *Écrire `yes` quand c’est demandé.*
 
 Quitter le conteneur avec `exit`.
