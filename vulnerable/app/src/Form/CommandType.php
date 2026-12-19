@@ -1,12 +1,10 @@
 <?php
 namespace App\Form;
 
-use CommandEnums;
-
+use App\Constants\Enums\CommandEnums;
 use Symfony\Component\Form\AbstractType;
+use Symfony\Component\Form\Extension\Core\Type\EnumType;
 use Symfony\Component\Form\Extension\Core\Type\SubmitType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
-use Symfony\Component\Form\Extension\Core\Type\TextType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -15,12 +13,14 @@ class CommandType extends AbstractType
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {
         $builder
-            ->add('commande', TextType::class, [
+            // Liste fermée : seules les valeurs de CommandEnums sont acceptées
+            ->add('commande', EnumType::class, [
+                'class' => CommandEnums::class,
+                'choice_label' => fn (CommandEnums $choix) => $choix->value,
                 'label' => 'Commande',
                 'required' => true,
                 'attr' => [
                     'class' => 'border border-gray-300 rounded p-2 w-full',
-                    'placeholder' => 'Entrez une commande ici...', 
                 ],
             ])
             ->add('submit', SubmitType::class, [

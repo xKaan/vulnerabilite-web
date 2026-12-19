@@ -24,6 +24,8 @@
                 <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('all-articles') }}">Accueil</a>
                 {% if is_granted('ROLE_STUDENT') %}
                     <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('user-profile', {'id': app.user.getInscriptionId()}) }}">{{ app.user.email }}</a>
+                {% endif %}
+                {% if is_granted('ROLE_STUDENT') or is_granted('ROLE_ADMIN') %}
                     <a href="{{ path('commande') }}" class="p-2 border border-white rounded m-1 hover:bg-blue-700 ">Actions</a>
                 {% endif %}
                 <a class="p-2 border border-white rounded m-1 hover:bg-blue-700" href="{{ path('logout') }}">Se déconnecter</a>

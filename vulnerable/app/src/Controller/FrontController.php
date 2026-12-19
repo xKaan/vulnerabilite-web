@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\Constants\Enums\CommandEnums;
 use App\Form\CommandType;
 use App\Repository\AtelierRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -54,14 +55,21 @@ class FrontController extends AbstractController
     }
 
     #[Route('/commande', name: 'commande')]
-    public function commande(Request $request): Response
+    public function commande(Request $request, AtelierRepository $atelierRepository): Response
     {
+        // Page réservée aux utilisateurs connectés (étudiants et admins)
+        if (!$this->isGranted('ROLE_STUDENT') && !$this->isGranted('ROLE_ADMIN')) {
+            throw $this->createAccessDeniedException();
+        }
+
         $form = $this->createForm(CommandType::class);
         $form->handleRequest($request);
-        
+
         if ($form->isSubmitted() && $form->isValid()) {
-            $commande = $form->getData()['commande'];
-            $output = shell_exec($commande);
+            // Action choisie dans la liste blanche, exécutée en PHP (plus de shell_exec)
+            $output = match ($form->getData()['commande']) {
+                CommandEnums::ARTICLE_TOTAL => 'Total des ateliers : ' . $atelierRepository->count([]),
+            };
         }
         return $this->render('adminUser/atelier/command.html.twig', [
             'form' => $form,
