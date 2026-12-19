@@ -3,3 +3,9 @@ framework:
         # The paths to make available to the asset mapper.
         paths:
             - assets/
+
+when@prod:
+    framework:
+        asset_mapper:
+            # En prod, sert assets/ sans asset-map:compile
+            server: true
