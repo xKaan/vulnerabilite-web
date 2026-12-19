@@ -11,6 +11,9 @@ use Symfony\Component\HttpFoundation\Request;
 use App\Form\ImageType;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\Form\FormError;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class UserProfileController extends AbstractController
 {
@@ -33,21 +36,28 @@ class UserProfileController extends AbstractController
         $form = $this->createForm(ImageType::class);
         $form->handleRequest($request);
         
-        $originalFilename = $request->cookies->get('image');
-
         if ($form->isSubmitted() && $form->isValid()) {
+            /** @var UploadedFile $imageFile */
             $imageFile = $form->get('image')->getData();
+            $user = $this->getUser();
 
-            $originalFilename = 'image.' . $imageFile->getClientOriginalExtension();
-
-            $this->getUser()->setImageFilename($originalFilename);
+            // Nom aléatoire et extension déduite du contenu réel du fichier :
+            // on ne réutilise jamais le nom ni l'extension envoyés par le client,
+            // donc impossible de déposer un .php, et chaque utilisateur a son propre fichier.
+            $newFilename = bin2hex(random_bytes(16)) . '.' . $imageFile->guessExtension();
 
             try {
-                $imageFile->move($imagesDirectory, $originalFilename);
+                $imageFile->move($imagesDirectory, $newFilename);
             } catch (FileException $e) {
-                // ... handle exception if something happens during file upload
+                $form->addError(new FormError("L'image n'a pas pu être enregistrée."));
+
+                return $this->render('user-profile/index.html.twig', [
+                    'inscription' => $inscription,
+                    'form' => $form,
+                ]);
             }
 
+            $user->setImageFilename($newFilename);
             $em->flush();
 
             return $this->redirectToRoute('user-profile', ['id' => $inscription->getId()]);
