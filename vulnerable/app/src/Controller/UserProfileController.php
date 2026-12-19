@@ -29,8 +29,11 @@ class UserProfileController extends AbstractController
     {
         $inscription = $inscriptionRepository->find($id);
 
-        if (!$inscription) {
-            throw $this->createNotFoundException("L'inscription n'a pas été trouvé.");
+        // Un utilisateur ne peut voir et modifier que son propre profil :
+        // l'id de l'URL doit correspondre à l'inscription de l'utilisateur connecté.
+        // Même réponse si l'id n'existe pas, pour ne pas révéler quels profils existent.
+        if (!$inscription || $inscription->getId() !== $this->getUser()->getInscriptionId()) {
+            throw $this->createAccessDeniedException();
         }
 
         $form = $this->createForm(ImageType::class);
