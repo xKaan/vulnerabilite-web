@@ -7,5 +7,4 @@
 /infra/volumes
 /infra/logs
 ###< infra ###
-
-.env
+
