@@ -26,6 +26,8 @@ security:
                 interval: '15 minutes'
             logout:
                 path: /logout
+                # Jeton CSRF obligatoire : un autre site ne peut plus déconnecter l'utilisateur à son insu.
+                enable_csrf: true
                 target: homepage
 
 
